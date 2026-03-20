@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard SIM GTK - Dinas Pendidikan dan Kebudayaan Kabupaten Wakatobi</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 1025;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .sidebar-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    body {
+      background: #f4f7fb;
+      font-family: Arial, sans-serif;
+      color: #0f172a;
+    }
+
+    .sidebar {
+      width: 290px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0f172a 0%, #172554 100%);
+      color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1030;
+      overflow-y: auto;
+      transition: left 0.3s ease;
+    }
+
+    .content-wrapper {
+      margin-left: 290px;
+      min-height: 100vh;
+    }
+
+    .brand-box {
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .menu-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 0.75rem;
+    }
+
+    .sidebar .nav-link {
+      color: #cbd5e1;
+      border-radius: 14px;
+      padding: 0.78rem 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 500;
+      transition: all 0.25s ease;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+      background: rgba(255,255,255,0.10);
+      color: #ffffff;
+      transform: translateX(2px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .stat-card,
+    .soft-card {
+      border: none;
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    .icon-badge {
+      width: 52px;
+      height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      font-size: 1.25rem;
+    }
+
+    .progress-thin {
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .table thead th {
+      font-size: 0.86rem;
+      color: #64748b;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .table tbody td {
+      vertical-align: middle;
+    }
+
+    .metric-chip {
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .chart-card canvas {
+      max-height: 320px;
+    }
+
+    .mini-chart canvas {
+      max-height: 220px;
+    }
+
+    .alert-item {
+      border-left: 4px solid #f59e0b;
+      background: #fffaf0;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .mobile-toggle {
+      display: none;
+    }
+
+    @media (max-width: 991.98px) {
+      .sidebar {
+        left: -290px;
+      }
+
+      .sidebar.show {
+        left: 0;
+      }
+
+      .content-wrapper {
+        margin-left: 0;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside id="sidebar" class="sidebar p-3 p-lg-4">
+    <div class="brand-box pb-4 mb-4">
+      <div class="d-flex align-items-center gap-3">
+        <div class="bg-info bg-gradient text-white rounded-4 shadow flex items-center justify-center" style="width:56px;height:56px;">
+          <i class="bi bi-mortarboard-fill fs-4"></i>
+        </div>
+        <div>
+          <h1 class="h6 mb-1 text-white fw-bold">SIM GTK</h1>
+          <p class="mb-0 text-white-50" style="font-size: 0.82rem;">
+            Dinas Pendidikan & Kebudayaan Kabupaten Wakatobi
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <div class="menu-title">Menu Utama</div>
+      <nav class="nav flex-column gap-2">
+        <a class="nav-link active" href="#"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+        <a class="nav-link" href="#"><i class="bi bi-people-fill"></i> Data Guru</a>
+        <a class="nav-link" href="#"><i class="bi bi-person-vcard-fill"></i> Profil GTK</a>
+        <a class="nav-link" href="#"><i class="bi bi-building-fill"></i> Data Sekolah</a>
+        <a class="nav-link" href="#"><i class="bi bi-diagram-3-fill"></i> Sebaran Guru</a>
+        <a class="nav-link" href="#"><i class="bi bi-arrow-left-right"></i> Mutasi & Penempatan</a>
+        <a class="nav-link" href="#"><i class="bi bi-journal-text"></i> Riwayat Penempatan</a>
+      </nav>
+    </div>
+
+    <div class="mb-4">
+      <div class="menu-title">Layanan Kepegawaian</div>
+      <nav class="nav flex-column gap-2">
+        <a class="nav-link" href="#"><i class="bi bi-calendar-check-fill"></i> TMT & Masa Kerja</a>
+        <a class="nav-link" href="#"><i class="bi bi-bar-chart-fill"></i> Angka Kredit</a>
+        <a class="nav-link" href="#"><i class="bi bi-arrow-up-square-fill"></i> Kenaikan Pangkat</a>
+        <a class="nav-link" href="#"><i class="bi bi-cash-stack"></i> KGB</a>
+        <a class="nav-link" href="#"><i class="bi bi-patch-check-fill"></i> Sertifikasi Guru</a>
+        <a class="nav-link" href="#"><i class="bi bi-award-fill"></i> Status Kepegawaian</a>
+      </nav>
+    </div>
+
+    <div class="mb-4">
+      <div class="menu-title">Monitoring & Laporan</div>
+      <nav class="nav flex-column gap-2">
+        <a class="nav-link" href="#"><i class="bi bi-clipboard-data-fill"></i> Panel Monitoring GTK</a>
+        <a class="nav-link" href="#"><i class="bi bi-geo-alt-fill"></i> Peta Kebutuhan Guru</a>
+        <a class="nav-link" href="#"><i class="bi bi-file-earmark-bar-graph-fill"></i> Laporan Rekap</a>
+        <a class="nav-link" href="#"><i class="bi bi-filetype-pdf"></i> Export PDF</a>
+        <a class="nav-link" href="#"><i class="bi bi-file-earmark-excel-fill"></i> Export Excel</a>
+      </nav>
+    </div>
+
+    <div class="mb-4">
+      <div class="menu-title">Layanan Pengguna</div>
+      <nav class="nav flex-column gap-2">
+        <a class="nav-link" href="#"><i class="bi bi-megaphone-fill"></i> Aduan & Aspirasi</a>
+        <a class="nav-link" href="#"><i class="bi bi-incognito"></i> Aduan Anonim</a>
+        <a class="nav-link" href="#"><i class="bi bi-bell-fill"></i> Notifikasi</a>
+        <a class="nav-link" href="#"><i class="bi bi-shield-lock-fill"></i> Hak Akses</a>
+        <a class="nav-link" href="#"><i class="bi bi-gear-fill"></i> Pengaturan</a>
+      </nav>
+    </div>
+  </aside>
+
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <div class="content-wrapper">
+    <header class="topbar px-3 px-lg-4 py-3">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-outline-secondary rounded-4 mobile-toggle" onclick="toggleSidebar()">
+            <i class="bi bi-list"></i>
+          </button>
+          <div>
+            <h2 class="h4 mb-1 fw-bold">Dashboard SIM GTK</h2>
+            <p class="mb-0 text-secondary">Monitoring sebaran guru, kebutuhan guru, TMT, angka kredit, KGB, dan layanan aduan.</p>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="input-group rounded-pill overflow-hidden shadow-sm" style="max-width: 320px;">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control border-start-0" placeholder="Cari guru, sekolah, NIP...">
+          </div>
+          <button class="btn btn-primary rounded-pill px-4"><i class="bi bi-plus-circle me-2"></i>Tambah Data</button>
+          <button class="btn btn-light border rounded-pill px-3"><i class="bi bi-funnel me-2"></i>Filter</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-3 p-lg-4">
+      <section class="mb-4">
+        <div class="card soft-card border-0 overflow-hidden">
+          <div class="card-body p-4 p-lg-5" style="background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #38bdf8 100%);">
+            <div class="row align-items-center g-4">
+              <div class="col-lg-8">
+                <span class="badge rounded-pill text-bg-light mb-3 px-3 py-2">Panel Monitoring GTK</span>
+                <h3 class="text-white fw-bold mb-3">Sistem Informasi Manajemen GTK Kabupaten Wakatobi</h3>
+                <p class="text-white-50 mb-4">
+                  Dashboard ini menampilkan indikator penting untuk pimpinan, mulai dari distribusi guru, kebutuhan guru per wilayah, prediksi KGB, kesiapan kenaikan pangkat, sampai monitoring aduan pengguna dan aduan anonim.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="metric-chip">1.248 Guru Terdata</span>
+                  <span class="metric-chip">86 Sekolah</span>
+                  <span class="metric-chip">47 Usulan Pangkat</span>
+                  <span class="metric-chip">23 Aduan Aktif</span>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="bg-white bg-opacity-10 rounded-4 p-4 border border-white border-opacity-10 text-white shadow-sm">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-white-50">Akses Hari Ini</span>
+                    <i class="bi bi-activity fs-5"></i>
+                  </div>
+                  <h4 class="display-6 fw-bold mb-1">1,284</h4>
+                  <p class="mb-3 text-white-50">Pengguna aktif mengakses sistem</p>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="status-dot bg-success"></span>
+                    <small>Sistem berjalan normal</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-4">
+        <div class="row g-4">
+          <div class="col-md-6 col-xl-3">
+            <div class="card stat-card h-100">
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <p class="text-secondary mb-2">Total Guru</p>
+                    <h3 class="fw-bold mb-0">1,248</h3>
+                  </div>
+                  <div class="icon-badge bg-primary bg-opacity-10 text-primary"><i class="bi bi-people-fill"></i></div>
+                </div>
+                <p class="text-success small mb-0"><i class="bi bi-arrow-up-right"></i> Naik 3.2% dari periode lalu</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-xl-3">
+            <div class="card stat-card h-100">
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <p class="text-secondary mb-2">Sekolah Terdata</p>
+                    <h3 class="fw-bold mb-0">86</h3>
+                  </div>
+                  <div class="icon-badge bg-success bg-opacity-10 text-success"><i class="bi bi-building-fill"></i></div>
+                </div>
+                <p class="text-secondary small mb-0">SD, SMP, SMA/SMK dan satuan terkait</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-xl-3">
+            <div class="card stat-card h-100">
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <p class="text-secondary mb-2">Guru Akan KGB</p>
+                    <h3 class="fw-bold mb-0">39</h3>
+                  </div>
+                  <div class="icon-badge bg-warning bg-opacity-10 text-warning"><i class="bi bi-cash-stack"></i></div>
+                </div>
+                <p class="text-warning small mb-0">Dalam 6 bulan ke depan</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-xl-3">
+            <div class="card stat-card h-100">
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <p class="text-secondary mb-2">Aduan Masuk</p>
+                    <h3 class="fw-bold mb-0">23</h3>
+                  </div>
+                  <div class="icon-badge bg-danger bg-opacity-10 text-danger"><i class="bi bi-megaphone-fill"></i></div>
+                </div>
+                <p class="text-danger small mb-0">7 aduan anonim belum ditindaklanjuti</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-4">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card soft-card chart-card h-100">
+              <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                  <div>
+                    <h5 class="fw-bold mb-1">Sebaran Guru per Kecamatan</h5>
+                    <p class="text-secondary mb-0">Distribusi jumlah guru berdasarkan kecamatan</p>
+                  </div>
+                  <select class="form-select rounded-pill" style="max-width: 200px;">
+                    <option>Semester Ini</option>
+                    <option>Tahun Ini</option>
+                    <option>Semua Data</option>
+                  </select>
+                </div>
+                <canvas id="sebaranGuruChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card soft-card mini-chart h-100">
+              <div class="card-body p-4">
+                <h5 class="fw-bold mb-1">Status Prioritas</h5>
+                <p class="text-secondary mb-4">Proporsi fokus tindak lanjut data GTK</p>
+                <canvas id="prioritasChart"></canvas>
+                <div class="mt-4 d-flex flex-column gap-2 small">
+                  <div class="d-flex justify-content-between"><span>Kekurangan Guru</span><strong>28</strong></div>
+                  <div class="d-flex justify-content-between"><span>Verifikasi KGB</span><strong>39</strong></div>
+                  <div class="d-flex justify-content-between"><span>Usulan Pangkat</span><strong>47</strong></div>
+                  <div class="d-flex justify-content-between"><span>Aduan Aktif</span><strong>23</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-4">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card soft-card mini-chart h-100">
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                  <div>
+                    <h5 class="fw-bold mb-1">Guru Akan KGB per Bulan</h5>
+                    <p class="text-secondary mb-0">Prediksi guru yang masuk periode KGB</p>
+                  </div>
+                </div>
+                <canvas id="kgbChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card soft-card mini-chart h-100">
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                  <div>
+                    <h5 class="fw-bold mb-1">Kebutuhan vs Ketersediaan Guru</h5>
+                    <p class="text-secondary mb-0">Perbandingan kebutuhan dan ketersediaan guru mapel inti</p>
+                  </div>
+                </div>
+                <canvas id="kebutuhanChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-4">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card soft-card">
+              <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                  <div>
+                    <h5 class="fw-bold mb-1">Daftar Guru Prioritas</h5>
+                    <p class="text-secondary mb-0">Guru yang mendekati KGB, kenaikan pangkat, atau membutuhkan penyesuaian penempatan</p>
+                  </div>
+                  <button class="btn btn-outline-primary rounded-pill">Lihat Semua</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table align-middle">
+                    <thead>
+                      <tr>
+                        <th>Nama Guru</th>
+                        <th>NIP</th>
+                        <th>Sekolah</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><div class="fw-semibold">Rahmawati, S.Pd</div><small class="text-secondary">Guru Matematika</small></td>
+                        <td>19870912XXXX</td>
+                        <td>SMPN 2 Wangi-Wangi</td>
+                        <td><span class="badge text-bg-warning rounded-pill">KGB 2 Bulan Lagi</span></td>
+                        <td><button class="btn btn-sm btn-light border rounded-pill">Detail</button></td>
+                      </tr>
+                      <tr>
+                        <td><div class="fw-semibold">Asrul, S.Pd., M.Pd</div><small class="text-secondary">Guru Bahasa Indonesia</small></td>
+                        <td>19781103XXXX</td>
+                        <td>SMAN 1 Kaledupa</td>
+                        <td><span class="badge text-bg-info rounded-pill">Usulan Pangkat</span></td>
+                        <td><button class="btn btn-sm btn-light border rounded-pill">Detail</button></td>
+                      </tr>
+                      <tr>
+                        <td><div class="fw-semibold">Nur Aini, S.Pd</div><small class="text-secondary">Guru IPA</small></td>
+                        <td>19890422XXXX</td>
+                        <td>SMPN 1 Tomia</td>
+                        <td><span class="badge text-bg-danger rounded-pill">Kekurangan Mapel</span></td>
+                        <td><button class="btn btn-sm btn-light border rounded-pill">Detail</button></td>
+                      </tr>
+                      <tr>
+                        <td><div class="fw-semibold">La Ode Salman, S.Pd</div><small class="text-secondary">Guru PJOK</small></td>
+                        <td>19861201XXXX</td>
+                        <td>SDN 3 Binongko</td>
+                        <td><span class="badge text-bg-success rounded-pill">Siap Verifikasi</span></td>
+                        <td><button class="btn btn-sm btn-light border rounded-pill">Detail</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card soft-card mb-4">
+              <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Aduan Terbaru</h5>
+                <div class="d-flex flex-column gap-3">
+                  <div class="p-3 rounded-4 alert-item">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                      <div>
+                        <div class="fw-semibold">Aduan Anonim</div>
+                        <small class="text-secondary">Kekurangan guru IPA di salah satu SMP</small>
+                      </div>
+                      <span class="badge text-bg-warning rounded-pill">Baru</span>
+                    </div>
+                  </div>
+                  <div class="p-3 rounded-4 bg-light border">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                      <div>
+                        <div class="fw-semibold">User Sekolah</div>
+                        <small class="text-secondary">Usulan perbaikan data TMT guru ASN</small>
+                      </div>
+                      <span class="badge text-bg-info rounded-pill">Proses</span>
+                    </div>
+                  </div>
+                  <div class="p-3 rounded-4 bg-light border">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                      <div>
+                        <div class="fw-semibold">User Operator</div>
+                        <small class="text-secondary">Permintaan reset akun operator sekolah</small>
+                      </div>
+                      <span class="badge text-bg-success rounded-pill">Selesai</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card soft-card">
+              <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Menu Cepat</h5>
+                <div class="row g-3">
+                  <div class="col-6">
+                    <button class="btn btn-light border rounded-4 w-100 py-3"><i class="bi bi-person-plus-fill d-block fs-4 mb-2"></i>Tambah Guru</button>
+                  </div>
+                  <div class="col-6">
+                    <button class="btn btn-light border rounded-4 w-100 py-3"><i class="bi bi-file-earmark-text-fill d-block fs-4 mb-2"></i>Buat Laporan</button>
+                  </div>
+                  <div class="col-6">
+                    <button class="btn btn-light border rounded-4 w-100 py-3"><i class="bi bi-arrow-repeat d-block fs-4 mb-2"></i>Mutasi Guru</button>
+                  </div>
+                  <div class="col-6">
+                    <button class="btn btn-light border rounded-4 w-100 py-3"><i class="bi bi-chat-left-dots-fill d-block fs-4 mb-2"></i>Tindak Aduan</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function openSidebar() {
+      sidebar.classList.add('show');
+      sidebarOverlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove('show');
+      sidebarOverlay.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    function toggleSidebar() {
+      if (sidebar.classList.contains('show')) {
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
+    }
+
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', function(e) {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipeGesture();
+    }, { passive: true });
+
+    function handleSwipeGesture() {
+      const swipeDistance = touchEndX - touchStartX;
+      if (window.innerWidth <= 991.98 && sidebar.classList.contains('show') && swipeDistance < -60) {
+        closeSidebar();
+      }
+    }
+
+    window.addEventListener('resize', function() {
+      if (window.innerWidth > 991.98) {
+        sidebar.classList.remove('show');
+        sidebarOverlay.classList.remove('show');
+        document.body.style.overflow = '';
+      }
+    });
+
+    const baseGrid = {
+      color: 'rgba(148, 163, 184, 0.18)'
+    };
+
+    new Chart(document.getElementById('sebaranGuruChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Wangi-Wangi', 'Wangi-Wangi Sel.', 'Kaledupa', 'Tomia', 'Tomia Timur', 'Binongko'],
+        datasets: [{
+          label: 'Jumlah Guru',
+          data: [268, 214, 176, 203, 145, 122],
+          backgroundColor: ['#2563eb', '#0ea5e9', '#38bdf8', '#1d4ed8', '#3b82f6', '#60a5fa'],
+          borderRadius: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: baseGrid
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('prioritasChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Kekurangan Guru', 'Verifikasi KGB', 'Usulan Pangkat', 'Aduan Aktif'],
+        datasets: [{
+          data: [28, 39, 47, 23],
+          backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '68%',
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('kgbChart'), {
+      type: 'line',
+      data: {
+        labels: ['Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep'],
+        datasets: [{
+          label: 'Guru Akan KGB',
+          data: [5, 7, 6, 8, 4, 9],
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245, 158, 11, 0.15)',
+          fill: true,
+          tension: 0.35,
+          pointBackgroundColor: '#f59e0b'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: baseGrid
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('kebutuhanChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Matematika', 'IPA', 'B. Indo', 'B. Inggris', 'Informatika'],
+        datasets: [
+          {
+            label: 'Kebutuhan',
+            data: [80, 76, 70, 58, 42],
+            backgroundColor: '#1d4ed8',
+            borderRadius: 8
+          },
+          {
+            label: 'Tersedia',
+            data: [74, 61, 68, 49, 27],
+            backgroundColor: '#38bdf8',
+            borderRadius: 8
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: baseGrid
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
